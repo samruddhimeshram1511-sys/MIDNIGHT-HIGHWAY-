@@ -143,38 +143,8 @@ export default function App() {
   const [raytraced, setRaytraced] = useState<boolean>(true);
   const [activeKeysState, setActiveKeysState] = useState<{ [key: string]: boolean }>({});
 
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-
   // Toggle visibility of the control & telemetry panels (hidden by default, revealed via the settings gear)
   const [showPanels, setShowPanels] = useState<boolean>(false);
-
-  const toggleFullscreen = async () => {
-    const element = document.getElementById('highway-canvas');
-    if (!element) return;
-
-    try {
-      if (!document.fullscreenElement) {
-        await element.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    } catch (err) {
-      console.error("Fullscreen alignment error:", err);
-      setIsFullscreen(prev => !prev);
-    }
-  };
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
 
   const [commentary, setCommentary] = useState<{
     id: string;
@@ -3618,7 +3588,7 @@ export default function App() {
           <div
             ref={containerRef}
             id="highway-canvas"
-            className={`relative w-full rounded-2xl border border-slate-800 overflow-hidden bg-slate-950 shadow-2xl transition-all duration-300 ${isFullscreen ? 'h-screen md:h-screen rounded-none border-none' : 'h-[25rem]'}`}
+            className="relative w-full rounded-2xl border border-slate-800 overflow-hidden bg-slate-950 shadow-2xl transition-all duration-300 h-[25rem]"
           >
             {/* Main high speed canvas */}
             <canvas
@@ -3629,26 +3599,6 @@ export default function App() {
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
             />
-
-            {/* Dynamic Fullscreen Toggle Icon Button overlay */}
-            <button
-              onClick={toggleFullscreen}
-              className="absolute bottom-4 right-4 z-40 p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 text-slate-300 hover:text-white transition-all shadow-xl flex items-center gap-1.5 backdrop-blur-md text-xs font-black font-mono uppercase tracking-wider select-none cursor-pointer"
-              id="fullscreen-toggle-btn"
-              title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-            >
-              {isFullscreen ? (
-                <>
-                  <Minimize2 className="w-4 h-4 text-pink-500 animate-pulse" />
-                  <span className="hidden sm:inline">Normal View</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-4 h-4 text-cyan-400" />
-                  <span className="hidden sm:inline">Fullscreen</span>
-                </>
-              )}
-            </button>
 
             {/* In-game Overlay hud */}
             <div className="absolute inset-x-0 top-3 px-4 flex justify-between pointer-events-none">
