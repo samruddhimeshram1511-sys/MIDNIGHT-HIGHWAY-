@@ -4266,6 +4266,8 @@ export default function App() {
           </div>
           )}
 
+          {showPanels && (
+          <>
           {/* Trigger controls */}
           <div className="flex gap-2">
             {raceStatus === 'racing' ? (
@@ -4342,6 +4344,8 @@ export default function App() {
               </ul>
             )}
           </div>
+          </>
+          )}
 
         </div>
 
