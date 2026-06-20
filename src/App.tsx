@@ -27,10 +27,7 @@ import {
   Video,
   Radio,
   Maximize2,
-  Minimize2,
-  Settings,
-  Eye,
-  EyeOff
+  Minimize2
 } from 'lucide-react';
 import Leaderboard from './components/Leaderboard';
 import { Racer, GameSettings, Star, Particle, RaceStatus } from './types';
@@ -143,8 +140,35 @@ export default function App() {
   const [raytraced, setRaytraced] = useState<boolean>(true);
   const [activeKeysState, setActiveKeysState] = useState<{ [key: string]: boolean }>({});
 
-  // Toggle visibility of the control & telemetry panels (hidden by default, revealed via the settings gear)
-  const [showPanels, setShowPanels] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  const toggleFullscreen = async () => {
+    const element = document.getElementById('highway-canvas');
+    if (!element) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        await element.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch (err) {
+      console.error("Fullscreen alignment error:", err);
+      setIsFullscreen(prev => !prev);
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   const [commentary, setCommentary] = useState<{
     id: string;
@@ -3588,7 +3612,7 @@ export default function App() {
           <div
             ref={containerRef}
             id="highway-canvas"
-            className="relative w-full rounded-2xl border border-slate-800 overflow-hidden bg-slate-950 shadow-2xl transition-all duration-300 h-[25rem]"
+            className={`relative w-full rounded-2xl border border-slate-800 overflow-hidden bg-slate-950 shadow-2xl transition-all duration-300 ${isFullscreen ? 'h-screen md:h-screen rounded-none border-none' : 'h-[25rem]'}`}
           >
             {/* Main high speed canvas */}
             <canvas
@@ -3599,6 +3623,26 @@ export default function App() {
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
             />
+
+            {/* Dynamic Fullscreen Toggle Icon Button overlay */}
+            <button
+              onClick={toggleFullscreen}
+              className="absolute bottom-4 right-4 z-40 p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 text-slate-300 hover:text-white transition-all shadow-xl flex items-center gap-1.5 backdrop-blur-md text-xs font-black font-mono uppercase tracking-wider select-none cursor-pointer"
+              id="fullscreen-toggle-btn"
+              title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="w-4 h-4 text-pink-500 animate-pulse" />
+                  <span className="hidden sm:inline">Normal View</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-4 h-4 text-cyan-400" />
+                  <span className="hidden sm:inline">Fullscreen</span>
+                </>
+              )}
+            </button>
 
             {/* In-game Overlay hud */}
             <div className="absolute inset-x-0 top-3 px-4 flex justify-between pointer-events-none">
@@ -3855,33 +3899,7 @@ export default function App() {
             )}
           </div>
 
-          {/* Settings gear: toggle visibility of control & telemetry panels */}
-          <div className="flex items-center justify-between gap-3 p-3 bg-slate-900/60 border border-slate-800 rounded-xl">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold tracking-wider text-slate-300 uppercase">
-              <Settings className={`w-4 h-4 text-green-400 ${showPanels ? 'animate-spin' : ''}`} />
-              Controls &amp; Telemetry
-            </div>
-            <button
-              onClick={() => setShowPanels(v => !v)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold uppercase tracking-wider text-green-400 transition-all active:scale-95"
-              id="toggle-panels-btn"
-              aria-pressed={showPanels}
-            >
-              {showPanels ? (
-                <>
-                  <EyeOff className="w-3.5 h-3.5" /> Hide
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5" /> Show
-                </>
-              )}
-            </button>
-          </div>
-
           {/* Active Controllers Interface */}
-          {showPanels && (
-          <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Steering Leaning controls card */}
@@ -4018,8 +4036,6 @@ export default function App() {
             </div>
 
           </div>
-          </>
-          )}
 
         </div>
 
@@ -4027,7 +4043,6 @@ export default function App() {
         <div className="flex flex-col gap-6">
 
           {/* Real-time statistics meter panel */}
-          {showPanels && (
           <div className={`p-5 rounded-2xl border ${
             isLowLightTheme
               ? 'bg-slate-950/80 border-green-950 shadow-xl'
@@ -4214,10 +4229,7 @@ export default function App() {
               </select>
             </div>
           </div>
-          )}
 
-          {showPanels && (
-          <>
           {/* Trigger controls */}
           <div className="flex gap-2">
             {raceStatus === 'racing' ? (
@@ -4294,8 +4306,6 @@ export default function App() {
               </ul>
             )}
           </div>
-          </>
-          )}
 
         </div>
 
