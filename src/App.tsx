@@ -27,7 +27,10 @@ import {
   Video,
   Radio,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Settings,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import Leaderboard from './components/Leaderboard';
 import { Racer, GameSettings, Star, Particle, RaceStatus } from './types';
@@ -141,6 +144,9 @@ export default function App() {
   const [activeKeysState, setActiveKeysState] = useState<{ [key: string]: boolean }>({});
 
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // Toggle visibility of the control & telemetry panels (hidden by default, revealed via the settings gear)
+  const [showPanels, setShowPanels] = useState<boolean>(false);
 
   const toggleFullscreen = async () => {
     const element = document.getElementById('highway-canvas');
@@ -3899,7 +3905,33 @@ export default function App() {
             )}
           </div>
 
+          {/* Settings gear: toggle visibility of control & telemetry panels */}
+          <div className="flex items-center justify-between gap-3 p-3 bg-slate-900/60 border border-slate-800 rounded-xl">
+            <div className="flex items-center gap-2 text-xs font-mono font-bold tracking-wider text-slate-300 uppercase">
+              <Settings className={`w-4 h-4 text-green-400 ${showPanels ? 'animate-spin' : ''}`} />
+              Controls &amp; Telemetry
+            </div>
+            <button
+              onClick={() => setShowPanels(v => !v)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold uppercase tracking-wider text-green-400 transition-all active:scale-95"
+              id="toggle-panels-btn"
+              aria-pressed={showPanels}
+            >
+              {showPanels ? (
+                <>
+                  <EyeOff className="w-3.5 h-3.5" /> Hide
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5" /> Show
+                </>
+              )}
+            </button>
+          </div>
+
           {/* Active Controllers Interface */}
+          {showPanels && (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Steering Leaning controls card */}
@@ -4036,6 +4068,8 @@ export default function App() {
             </div>
 
           </div>
+          </>
+          )}
 
         </div>
 
@@ -4043,6 +4077,7 @@ export default function App() {
         <div className="flex flex-col gap-6">
 
           {/* Real-time statistics meter panel */}
+          {showPanels && (
           <div className={`p-5 rounded-2xl border ${
             isLowLightTheme
               ? 'bg-slate-950/80 border-green-950 shadow-xl'
@@ -4229,6 +4264,7 @@ export default function App() {
               </select>
             </div>
           </div>
+          )}
 
           {/* Trigger controls */}
           <div className="flex gap-2">
