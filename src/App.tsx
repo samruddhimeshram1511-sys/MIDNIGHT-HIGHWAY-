@@ -528,6 +528,12 @@ export default function App() {
     let gameLoopTime = 0;
 
     const gameTick = (timestamp: number) => {
+      // Guard against invalid canvas dimensions
+      if (canvas.width <= 0 || canvas.height <= 0) {
+        animationFrameId = requestAnimationFrame(gameTick);
+        return;
+      }
+
       const dt = timestamp - (gameStateRef.current.lastFrameTime || timestamp);
       gameStateRef.current.lastFrameTime = timestamp;
 
@@ -766,7 +772,7 @@ export default function App() {
         let dx = star.x - horizonX;
         let dy = star.y - horizonY;
         let dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist === 0) dist = 1;
+        if (!isFinite(dist) || dist === 0) dist = 1;
 
         // Move outwards
         const moveAmount = star.speed * speedRatio * 32.0;
@@ -782,6 +788,9 @@ export default function App() {
         }
 
         const currentDist = Math.sqrt(Math.pow(star.x - horizonX, 2) + Math.pow(star.y - horizonY, 2));
+        if (!isFinite(currentDist)) {
+          return; // Skip rendering this star if currentDist is invalid
+        }
         ctx.strokeStyle = isNight ? `rgba(232, 121, 249, ${star.opacity})` : `rgba(251, 191, 36, ${star.opacity})`; // pinkish stars
         ctx.lineWidth = star.size * (currentDist / 160 + 0.4);
         ctx.lineCap = 'round';
